@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر الجمال</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--main:#d6336c;--main-dark:#b02455;--bg:#fff7f9;--text:#2a1f24;--muted:#8a7880;--danger:#e11d48;--gold:#c9a24d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text)}
+  button{font-family:inherit;cursor:pointer;border:none}
+  input,textarea,select{font-family:inherit;font-size:1rem}
+  header{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .bar{max-width:1200px;margin:auto;display:flex;align-items:center;gap:16px;padding:12px 16px}
+  .logo{font-size:1.5rem;font-weight:800;color:var(--main);white-space:nowrap}
+  .search{flex:1}
+  .search input{width:100%;padding:11px 16px;border:1px solid #f0dde3;border-radius:30px;outline:none}
+  .search input:focus{border-color:var(--main)}
+  .hero{background:linear-gradient(135deg,var(--main),#f783ac);color:#fff;text-align:center;padding:50px 16px}
+  .hero h1{font-size:2.1rem;font-weight:800;margin-bottom:8px}
+  .hero p{opacity:.95}
+  #adminBar{background:#2a1f24;color:#fff;position:sticky;top:64px;z-index:15}
+  .abar-in{max-width:1200px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .abar-in button{background:#45343b;color:#fff;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.88rem}
+  .abar-in button.primary{background:var(--main)}
+  .abar-in .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .pending{color:#ffd166}
+  .syncs{font-size:.85rem;opacity:.9}
+  main{max-width:1200px;margin:28px auto;padding:0 16px}
+  .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:#fff8e1;border:1px dashed var(--gold);border-radius:14px;padding:12px 14px}
+  .stat small{color:var(--muted);display:block;font-size:.8rem}
+  .stat b{font-size:1.15rem}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .rowtools{display:flex;gap:8px;flex-wrap:wrap}
+  .cats{display:flex;flex-wrap:wrap;gap:8px}
+  .cat{background:#fff;padding:8px 18px;border-radius:30px;border:1px solid #f0dde3;font-weight:600}
+  .cat.active{background:var(--main);color:#fff;border-color:var(--main)}
+  select{padding:9px 14px;border-radius:10px;border:1px solid #f0dde3;background:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}
+  .card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.05);transition:.25s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.12)}
+  .imgwrap{position:relative}
+  .card img{width:100%;height:195px;object-fit:cover;background:#f6e9ed;display:block}
+  .badge{position:absolute;top:0;right:0;background:#ff4d6d;color:#fff;font-size:.75rem;padding:3px 10px;border-radius:0 0 0 10px;font-weight:600}
+  .badge.draft{background:#555;right:auto;left:0;border-radius:0 0 10px 0}
+  .badge.sold{background:#444;top:auto;bottom:0;right:auto;left:0;border-radius:0 10px 0 0}
+  .info{padding:14px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .cat-name{color:var(--muted);font-size:.8rem}
+  .info h3{font-size:1.02rem}
+  .desc{color:var(--muted);font-size:.88rem;flex:1}
+  .price{font-weight:800;color:var(--main);font-size:1.2rem}
+  .old{color:var(--muted);text-decoration:line-through;font-size:.9rem;margin-right:8px;font-weight:400}
+  .add{background:var(--main);color:#fff;padding:10px;border-radius:10px;font-weight:600;width:100%}
+  .add:hover{background:var(--main-dark)}
+  .add:disabled{background:#bbb;cursor:not-allowed}
+  .sm{background:#f3e8ec;color:var(--text);padding:10px 12px;border-radius:10px}
+  .del{background:#fde8ec;color:var(--danger);padding:10px 12px;border-radius:10px}
+  .row{display:flex;gap:8px}
+  .priv{background:#fff8e1;border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;font-size:.86rem;line-height:1.8}
+  .empty{text-align:center;color:var(--muted);padding:50px 0;grid-column:1/-1}
+  footer{background:#2a1f24;color:#d9cdd2;text-align:center;padding:28px 16px;margin-top:50px}
+  footer a{color:#fff}
+  #footName{user-select:none}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal.show{display:flex}
+  .box{background:#fff;border-radius:16px;padding:22px;width:min(520px,100%);max-height:92vh;overflow:auto}
+  .box h2{margin-bottom:12px}
+  .box label{display:block;font-weight:600;margin:10px 0 4px;font-size:.92rem}
+  .box input,.box textarea,.box select{width:100%;padding:10px;border:1px solid #f0dde3;border-radius:10px}
+  .box input[dir=ltr]{text-align:left}
+  .box .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .box .hint{color:var(--muted);font-size:.86rem;margin-bottom:6px;line-height:1.7}
+  .box .btns{display:flex;gap:10px;margin-top:16px}
+  .box .btns button{flex:1;padding:11px;border-radius:10px;font-weight:700}
+  .box details{margin-top:12px;font-size:.88rem;line-height:1.9;background:#f8f1f4;border-radius:10px;padding:8px 12px}
+  .box summary{cursor:pointer;font-weight:700}
+  .b-ok{background:var(--main);color:#fff}
+  .b-ok:disabled{opacity:.6}
+  .b-cancel{background:#f1eaed}
+  .link{background:none;color:var(--main);text-decoration:underline;font-size:.88rem;margin-top:10px;display:block}
+  .link.red{color:var(--danger)}
+  .gen{margin-top:10px;padding:10px 12px;background:#eefaf1;border:1px dashed #2f9e44;border-radius:12px}
+  .gen .two button{background:#2f9e44;color:#fff;padding:9px;border-radius:10px;font-weight:700;font-size:.85rem}
+  .gen code{display:block;direction:ltr;text-align:left;background:#fff;border-radius:10px;padding:10px;margin:8px 0;word-break:break-all;font-size:1.05rem;font-weight:700}
+  .gen .cp{background:#e3efe6;color:#1b5e20;padding:7px 12px;border-radius:8px;font-weight:700}
+  .pwnote{font-size:.82rem;color:var(--muted);margin-top:4px;line-height:1.7}
+  .sec{margin-top:14px;padding:10px 12px;background:#fff8e1;border:1px dashed var(--gold);border-radius:12px}
+  .sec h4{margin-bottom:2px}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .chk input{width:auto}
+  .chk label{margin:0!important}
+  .toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%) translateY(100px);background:#222;color:#fff;padding:12px 24px;border-radius:30px;transition:.3s;z-index:60;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(50%) translateY(0)}
+  @media(max-width:600px){.hero h1{font-size:1.5rem}.logo{font-size:1.15rem}#adminBar{top:60px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo" id="storeName"></div>
+    <div class="search"><input id="q" type="search" placeholder="ابحث عن منتج..."></div>
+  </div>
+</header>
+
+<div id="adminBar" hidden></div>
+
+<section class="hero">
+  <h1 id="heroTitle"></h1>
+  <p id="heroTag"></p>
+</section>
+
+<main>
+  <div id="dash" class="dash" hidden></div>
+  <div class="tools">
+    <div class="cats" id="cats"></div>
+    <div class="rowtools">
+      <select id="statusSel" hidden>
+        <option value="all">كل المنتجات</option>
+        <option value="pub">المنشورة فقط</option>
+        <option value="draft">المسودات فقط</option>
+      </select>
+      <select id="sort">
+        <option value="">الترتيب الافتراضي</option>
+        <option value="asc">السعر: الأقل أولًا</option>
+        <option value="desc">السعر: الأعلى أولًا</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <p id="footName"></p>
+  <p style="margin-top:8px">للتواصل: <a id="waLink" href="#" target="_blank" rel="noopener">واتساب</a></p>
+</footer>
+
+<!-- الدخول / الإنشاء / الاستيراد / الاستعادة من GitHub -->
+<div class="modal" id="loginM"><div class="box">
+  <h2>🔐 عضويتي</h2>
+  <p class="hint" id="loginHint"></p>
+  <div id="ghA" hidden></div>
+  <label>كلمة المرور</label>
+  <input type="password" id="pw" autocomplete="off">
+  <label id="pw2L">أعد كتابة كلمة المرور</label>
+  <input type="password" id="pw2" autocomplete="off">
+  <div id="cGen"></div>
+  <p class="pwnote" id="cNote"></p>
+  <div class="btns"><button class="b-ok" id="loginBtn">دخول</button><button class="b-cancel" data-close>إلغاء</button></div>
+  <button class="link" id="ghLink">☁️ استعادة بياناتي من GitHub (جهاز جديد)</button>
+  <button class="link" id="impLink">📥 استيراد ملف نسخة احتياطية مشفّر</button>
+  <button class="link red" id="wipeLink">نسيت كلمة المرور؟ مسح الخزنة من هذا الجهاز</button>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
+</div></div>
+
+<!-- ربط GitHub -->
+<div class="modal" id="ghM"><div class="box">
+  <h2>🔗 ربط GitHub</h2>
+  <p class="hint">مستودع واحد: يستقبل المنتجات المنشورة (data.js) وخزنتك المشفّرة (vault.enc.json). التوكن يُحفظ مشفّرًا في هذا المتصفح فقط ولا يُرفع لأي مكان.</p>
+  <div id="ghB"></div>
+  <details>
+    <summary>📖 كيف أنشئ التوكن؟</summary>
+    1) في GitHub: الصورة الشخصية ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.<br>
+    2) Repository access: <b>Only select repositories</b> واختر مستودع المتجر فقط.<br>
+    3) Permissions ← Repository permissions ← <b>Contents: Read and write</b>. لا تمنحه شيئًا آخر.<br>
+    4) انسخ التوكن فورًا لأن GitHub لا يعرضه مرة ثانية.
+  </details>
+  <div class="btns"><button class="b-ok" id="saveGh">حفظ واختبار الاتصال</button><button class="b-cancel" data-close>إلغاء</button></div>
+  <button class="link" id="exportMan">⬇️ تصدير data.js يدويًا (بدون GitHub API)</button>
+  <button class="link red" id="unlinkGh">فك الربط وحذف التوكن من هذا الجهاز</button>
+</div></div>
+
+<!-- المنتج -->
+<div class="modal" id="prodM"><div class="box">
+  <h2 id="prodTitle">منتج</h2>
+  <input type="hidden" id="eId">
+  <label>اسم المنتج</label><input id="eName">
+  <div class="two">
+    <div><label>الماركة</label><input id="eBrand"></div>
+    <div><label>القسم</label><input id="eCat" list="catList" placeholder="اختر أو اكتب"></div>
+  </div>
+  <datalist id="catList">
+    <option>العناية بالبشرة</option><option>المكياج</option><option>العطور</option>
+    <option>العناية بالشعر</option><option>العناية بالجسم</option>
+    <option>أدوات التجميل</option><option>العناية بالأظافر</option><option>مجموعات هدايا</option>
+  </datalist>
+  <div class="two">
+    <div><label>سعر البيع (د.ج)</label><input id="ePrice" type="number" min="0"></div>
+    <div><label>السعر قبل الخصم (اختياري)</label><input id="eOld" type="number" min="0"></div>
+  </div>
+  <label>الوصف</label><textarea id="eDesc" rows="2"></textarea>
+  <label>رابط الصورة أو مسارها مثل img/a.jpg</label><input id="eImg" placeholder="اتركه فارغًا إن اخترت صورة من جهازك">
+  <label>أو اختر صورة من جهازك (تُرفع تلقائيًا عند النشر)</label><input type="file" id="eFile" accept="image/*">
+  <div class="chk"><input type="checkbox" id="ePub" checked><label for="ePub">منشور للعامة في المتجر</label></div>
+  <div class="chk"><input type="checkbox" id="eSold"><label for="eSold">نفدت الكمية (إظهارها للزوار)</label></div>
+  <div class="sec">
+    <h4>🔒 خاص بك فقط — لا يُنشر أبدًا</h4>
+    <div class="two">
+      <div><label>سعر التكلفة (د.ج)</label><input id="eCost" type="number" min="0"></div>
+      <div><label>الكمية في المخزون</label><input id="eStock" type="number" min="0"></div>
+    </div>
+    <div class="two">
+      <div><label>تاريخ انتهاء الصلاحية</label><input id="eExp" type="date"></div>
+      <div><label>المورّد</label><input id="eSup"></div>
+    </div>
+    <label>ملاحظة خاصة</label><input id="eNote">
+  </div>
+  <div class="btns"><button class="b-ok" id="saveProd">حفظ</button><button class="b-cancel" data-close>إلغاء</button></div>
+</div></div>
+
+<!-- إعدادات المتجر -->
+<div class="modal" id="setM"><div class="box">
+  <h2>⚙️ إعدادات المتجر</h2>
+  <label>اسم المتجر</label><input id="sName">
+  <label>الشعار الفرعي</label><input id="sTag">
+  <label>رقم واتساب (213550123456 بدون + وبدون 0 بعد 213)</label><input id="sWa" inputmode="tel">
+  <div class="btns"><button class="b-ok" id="saveSet">حفظ</button><button class="b-cancel" data-close>إلغاء</button></div>
+</div></div>
+
+<!-- تغيير كلمة المرور -->
+<div class="modal" id="pwM"><div class="box">
+  <h2>🔑 تغيير كلمة المرور</h2>
+  <p class="hint">⚠️ سجل المستودع العام يحتفظ بالنسخ القديمة من الخزنة، وتبقى مشفّرة بكلمة المرور القديمة. تغيير الكلمة لا يمحوها. غيّر الكلمة فقط إلى كلمة أقوى، ولا تعتمد عليه لتعويض كلمة ضعيفة سبق استعمالها.</p>
+  <label>كلمة المرور الجديدة</label><input type="password" id="np1" autocomplete="off">
+  <label>أعد كتابتها</label><input type="password" id="np2" autocomplete="off">
+  <div id="nGen"></div>
+  <div class="btns"><button class="b-ok" id="savePw">تغيير</button><button class="b-cancel" data-close>إلغاء</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script>')</script>
+<script>
+const D = window.STORE_DATA;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (Number(n) || 0).toLocaleString("fr-FR") + " د.ج";
+const numOrNull = v => (v === "" || v == null || isNaN(Number(v))) ? null : Number(v);
+const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="400"><rect width="100%" height="100%" fill="#f6e9ed"/><text x="50%" y="55%" text-anchor="middle" font-size="64">💄</text></svg>');
+
+const LS_KEY = "vault_v3", VAULT_PATH = "vault.enc.json";
+const ITER = 1500000, PAD = 32768, LOCK_MS = 5 * 60 * 1000, PUSH_DELAY = 20000;
+let A = null;   // {key,salt,db,cfg,_pass,remoteTs,sync} — في الذاكرة فقط ويُمسح عند القفل
+let lockTimer = null, pushT = null, mode = "login", pending = null, gens = {}, siteVault = null;
+// جلب الخزنة المشفّرة المنشورة على نفس الموقع. الحالات: found / none (غير موجودة) / net (خطأ اتصال)
+async function fetchSiteVault(){
+  try{
+    const r = await fetch(VAULT_PATH + "?t=" + Date.now(), {cache:"no-store"});
+    if(r.status === 404) return {status:"none"};
+    if(!r.ok) return {status:"net"};
+    const b = JSON.parse(await r.text());
+    return (b && b.salt && b.iv && b.ct) ? {status:"found", blob:b} : {status:"none"};
+  }catch(_){ return {status:"net"}; }
+}
+let state = {cat:"الكل", q:"", sort:"", status:"all"};
+const hasGh = X => !!(X && X.cfg && X.cfg.token);
+
+/* ===== تخزين محلي (IndexedDB) ===== */
+function idb(){ return new Promise((res, rej) => {
+  const r = indexedDB.open("beauty_shop", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("kv");
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+}); }
+async function kvGet(k){ const db = await idb(); return new Promise((res, rej) => {
+  const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function kvSet(k, v){ const db = await idb(); return new Promise((res, rej) => {
+  const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function kvDel(k){ const db = await idb(); return new Promise((res, rej) => {
+  const t = db.transaction("kv", "readwrite"); t.objectStore("kv").delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+
+/* ===== التشفير: AES-256-GCM + PBKDF2-SHA256 ===== */
+const te = new TextEncoder(), td = new TextDecoder();
+const toB64 = buf => { const u = new Uint8Array(buf); let s = ""; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pass, salt, iter){
+  const base = await crypto.subtle.importKey("raw", te.encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+// يُضاف حشو عشوائي ليصير حجم الملف المشفّر بمضاعفات 32 كيلوبايت فلا يكشف عدد المنتجات بدقة
+async function seal(X, obj){
+  const ts = X.db.updatedAt || 0;
+  const o = {...obj, pad:""};
+  const n = te.encode(JSON.stringify(o)).length;
+  o.pad = "0".repeat((PAD - n % PAD) % PAD);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, X.key, te.encode(JSON.stringify(o)));
+  return {v:4, kdf:"PBKDF2-SHA256", iter:ITER, salt:toB64(X.salt), iv:toB64(iv), ct:toB64(ct), ts};
+}
+async function openBlob(blob, pass){
+  const iter = Math.min(Math.max(Number(blob.iter) || ITER, 100000), 10000000);
+  const salt = fromB64(blob.salt);
+  const key = await deriveKey(pass, salt, iter);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:fromB64(blob.iv)}, key, fromB64(blob.ct));
+  const o = JSON.parse(td.decode(pt));
+  const db = o.db || (o.products ? o : null);
+  if(!db || !Array.isArray(db.products) || !db.store) throw new Error("bad");
+  return {key, salt, db, cfg:(o.cfg && o.cfg.repo) ? o.cfg : null, legacyIter: iter !== ITER};
+}
+// keep=true: حفظ محلي فقط بدون رفع وبدون تغيير الطابع الزمني
+async function persist(keep){
+  if(!A) return true;
+  try{
+    if(A.legacyIter){ A.salt = crypto.getRandomValues(new Uint8Array(16)); A.key = await deriveKey(A._pass, A.salt, ITER); A.legacyIter = false; }
+    if(!keep) A.db.updatedAt = Date.now();
+    await kvSet(LS_KEY, await seal(A, {db:A.db, cfg:A.cfg}));
+    if(!keep) schedulePush();
+    return true;
+  }catch(e){ toast("تعذّر الحفظ على هذا الجهاز (هل المتصفح في وضع التصفح الخاص؟)"); return false; }
+}
+
+/* ===== مولّد كلمات المرور وفحصها ===== */
+function randInt(n){ const lim = Math.floor(4294967296 / n) * n, b = new Uint32Array(1); do{ crypto.getRandomValues(b); }while(b[0] >= lim); return b[0] % n; }
+function genPass(kind){
+  if(kind === "syl"){ // 5 كلمات × 3 مقاطع، المقطع = 1 من 16 حرفًا ساكنًا + 1 من 5 حروف علة (80 احتمالًا) ≈ 95 بت
+    const C = "bdfghjklmnprstvz", V = "aeiou", w = [];
+    for(let i = 0; i < 5; i++){ let s = ""; for(let j = 0; j < 3; j++) s += C[randInt(C.length)] + V[randInt(V.length)]; w.push(s); }
+    return w.join("-");
+  }
+  const AL = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; // 56 رمزًا × 20 ≈ 116 بت
+  let s = ""; for(let i = 0; i < 20; i++) s += AL[randInt(AL.length)]; return s;
+}
+function checkPw(pw, gen){
+  if(gen && pw === gen) return null;
+  if(pw.length < 24) return "الكلمة المكتوبة يدويًا يجب ألا تقل عن 24 حرفًا. الأفضل استعمال زر «اقتراح عشوائي»";
+  if(new Set(pw).size < 14) return "الحروف متكررة كثيرًا، كلمة المرور ضعيفة";
+  const low = pw.toLowerCase();
+  if(/(.)\1{3,}/.test(pw) || /(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf|zxcv)/.test(low)) return "تحتوي تسلسلًا أو تكرارًا سهل التخمين";
+  if(/password|qwerty|admin|123456|iloveyou|متجر|جمال|كلمة|مرور/.test(low)) return "تحتوي كلمة شائعة يسهل تخمينها";
+  return null;
+}
+const TARGET = {c:["pw","pw2"], n:["np1","np2"]};
+const genHTML = p => `<div class="gen">
+  <div class="two">
+    <button type="button" data-gen="syl" data-p="${p}">🎲 مقاطع عشوائية (موصى بها)</button>
+    <button type="button" data-gen="chr" data-p="${p}">🎲 حروف عشوائية</button>
+  </div>
+  <div id="${p}Out" hidden>
+    <code id="${p}Val"></code>
+    <button type="button" class="cp" data-copy="${p}">📋 نسخ</button>
+    <div class="chk"><input type="checkbox" id="${p}Chk"><label for="${p}Chk">حفظتها في مدير كلمات مرور وكتبتها على ورقة عندي</label></div>
+  </div>
+</div>`;
+$("cGen").innerHTML = genHTML("c"); $("nGen").innerHTML = genHTML("n");
+document.addEventListener("click", async e => {
+  const g = e.target.closest("[data-gen]");
+  if(g){
+    const p = g.dataset.p, v = genPass(g.dataset.gen); gens[p] = v;
+    const [a, b] = TARGET[p]; $(a).value = v; $(b).value = v; $(a).type = "text"; $(b).type = "text";
+    $(p + "Val").textContent = v; $(p + "Out").hidden = false; $(p + "Chk").checked = false;
+  }
+  const cp = e.target.closest("[data-copy]");
+  if(cp){ try{ await navigator.clipboard.writeText(gens[cp.dataset.copy]); toast("تم النسخ ✅"); }catch(_){ toast("انسخها يدويًا من الشاشة"); } }
+});
+
+/* ===== GitHub API ===== */
+const repoP = c => `/repos/${c.owner}/${c.repo}`;
+const ghFetch = (c, path, o = {}) => fetch("https://api.github.com" + path, {
+  cache:"no-store", ...o,
+  headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer " + c.token,"X-GitHub-Api-Version":"2022-11-28", ...(o.body ? {"Content-Type":"application/json"} : {})}
+});
+function ghErr(s){
+  const m = {401:"التوكن غير صحيح أو منتهي", 403:"ممنوع: صلاحيات التوكن غير كافية (Contents: Read and write) أو تجاوزت حد الطلبات",
+             404:"المستودع أو الملف غير موجود، أو التوكن لا يشمل هذا المستودع", 409:"تعارض في الحفظ، أعد المحاولة", 422:"تعذّر الحفظ (تحقق من اسم الفرع)"};
+  return {msg: m[s] || ("خطأ من GitHub (" + s + ")")};
+}
+async function ghGet(c, path){
+  const r = await ghFetch(c, `${repoP(c)}/contents/${encodeURI(path)}?ref=${encodeURIComponent(c.branch)}`);
+  if(r.status === 404) return null;
+  if(!r.ok) throw ghErr(r.status);
+  const j = await r.json();
+  let b64 = j.content;
+  if(!b64 || j.encoding === "none"){
+    const br = await ghFetch(c, `${repoP(c)}/git/blobs/${j.sha}`);
+    if(!br.ok) throw ghErr(br.status);
+    b64 = (await br.json()).content;
+  }
+  return {sha:j.sha, text:td.decode(fromB64(String(b64).replace(/\s/g, "")))};
+}
+async function ghPut(c, path, b64, sha, msg){
+  const body = {message:msg, content:b64, branch:c.branch}; if(sha) body.sha = sha;
+  const r = await ghFetch(c, `${repoP(c)}/contents/${encodeURI(path)}`, {method:"PUT", body:JSON.stringify(body)});
+  if(!r.ok) throw ghErr(r.status);
+}
+async function verifyRepo(c){
+  const r = await ghFetch(c, repoP(c));
+  if(!r.ok) throw ghErr(r.status);
+  const j = await r.json();
+  if(j.permissions && !j.permissions.push) throw {msg:"التوكن لا يملك صلاحية الكتابة على هذا المستودع"};
+}
+
+/* ===== مزامنة الخزنة المشفّرة (طابور يمنع تداخل الطلبات) ===== */
+let Q = Promise.resolve();
+const enqueue = fn => { const r = Q.then(fn); Q = r.catch(() => {}); return r; };
+const pushVault = (force, X) => enqueue(() => _push(force, X || A));
+function schedulePush(){
+  if(!hasGh(A)) return;
+  A.sync = "wait"; renderAdminBar();
+  clearTimeout(pushT); const X = A; pushT = setTimeout(() => pushVault(false, X), PUSH_DELAY);
+}
+async function _push(force, X){
+  if(!hasGh(X)) return;
+  X.sync = "busy"; if(A === X) renderAdminBar();
+  try{
+    const c = X.cfg, cur = await ghGet(c, VAULT_PATH);
+    if(cur && !force){
+      let rts = 0; try{ rts = Number(JSON.parse(cur.text).ts) || 0; }catch(_){ rts = Infinity; }
+      if(rts > (X.remoteTs || 0)){ X.sync = "conflict"; return; }
+      if((X.db.updatedAt || 0) <= rts){ X.sync = "ok"; return; }
+    }
+    const ts = X.db.updatedAt || 0;
+    const blob = await seal(X, {db:X.db});     // الرمز المميّز (token) لا يدخل الخزنة المرفوعة أبدًا
+    await ghPut(c, VAULT_PATH, toB64(te.encode(JSON.stringify(blob))), cur && cur.sha, "update");
+    X.remoteTs = ts; X.sync = "ok";
+  }catch(err){ X.sync = "err"; X.syncMsg = (err && err.msg) || "تعذّر الاتصال بالإنترنت"; }
+  finally{ if(A === X) renderAdminBar(); }
+}
+async function loadRemote(b){
+  const r = await openBlob(b, A._pass);
+  A.db = r.db; A.key = r.key; A.salt = r.salt; A.legacyIter = r.legacyIter;
+  A.remoteTs = Number(b.ts) || r.db.updatedAt || 0;
+  await persist(true); A.sync = "ok"; renderAll();
+}
+async function pullRemote(){
+  const X = A; if(!hasGh(X)) return;
+  X.sync = "busy"; renderAdminBar();
+  try{
+    const cur = await ghGet(X.cfg, VAULT_PATH);
+    if(!cur){ X.remoteTs = 0; return pushVault(true, X); }
+    const b = JSON.parse(cur.text), rts = Number(b.ts) || 0, lts = X.db.updatedAt || 0;
+    if(rts > lts){
+      if(confirm("وجدنا على GitHub نسخة أحدث من بياناتك. هل تحمّلها الآن؟")){ await loadRemote(b); toast("تم تحميل أحدث نسخة ✅"); return; }
+      X.sync = "conflict";
+    } else if(rts < lts){ X.remoteTs = rts; return pushVault(false, X); }
+    else { X.remoteTs = rts; X.sync = "ok"; }
+  }catch(err){ X.sync = "err"; X.syncMsg = (err && err.msg) || "تعذّر فك التشفير أو الاتصال. تحقق من كلمة المرور والإنترنت"; }
+  if(A === X) renderAdminBar();
+}
+
+/* ===== النشر للعامة ===== */
+// قائمة بيضاء: هذه الحقول فقط تُنشر. أي حقل آخر (تكلفة، مخزون...) لا يخرج أبدًا.
+function pubProduct(p){
+  const price = Number(p.price) || 0, st = numOrNull(p.stock);
+  const o = {id:p.id, name:p.name, brand:p.brand || "", cat:p.cat || "عام", price};
+  if(Number(p.old) > price) o.old = Number(p.old);
+  o.desc = p.desc || ""; o.img = p.img || "";
+  if(p.soldout || (st !== null && st <= 0)) o.soldout = true;
+  return o;
+}
+const pubData = (store, products) => ({
+  store:{name:store.name, tagline:store.tagline || "", whatsapp:store.whatsapp},
+  products: products.map(pubProduct)
+});
+const dataJsText = out => "window.STORE_DATA = " + JSON.stringify(out, null, 2) + ";\n";
+async function publish(){
+  if(!hasGh(A)){ toast("اربط GitHub وأدخل التوكن أولًا"); return openGh(); }
+  const btn = document.querySelector('[data-a="publish"]'); if(btn){ btn.disabled = true; btn.textContent = "⏳ جارٍ النشر…"; }
+  try{
+    await enqueue(async () => {
+      const c = A.cfg;
+      for(const p of A.db.products){
+        if(p.published && /^data:image\//.test(p.img || "")){
+          const path = `img/p${p.id}-${Date.now().toString(36)}.jpg`;
+          await ghPut(c, path, p.img.split(",")[1], null, "add image");
+          p.img = path;
+        }
+      }
+    });
+    await persist(); clearTimeout(pushT); await pushVault(false);
+    await enqueue(async () => {
+      const c = A.cfg, out = pubData(A.db.store, A.db.products.filter(p => p.published));
+      const cur = await ghGet(c, "data.js");
+      await ghPut(c, "data.js", toB64(te.encode(dataJsText(out))), cur && cur.sha, "update store");
+      D.store = out.store; D.products = out.products;
+    });
+    renderAll(); toast("🚀 تم النشر! يظهر للزوار خلال دقيقة تقريبًا");
+  }catch(err){ toast((err && err.msg) || "تعذّر النشر. تحقق من الاتصال"); renderAll(); }
+}
+
+const S = () => A ? A.db.store : D.store;
+const PL = () => A ? A.db.products : D.products;
+
+/* ===== الواجهة ===== */
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3200); }
+function openM(id){ $(id).classList.add("show"); }
+function closeAll(){
+  document.querySelectorAll(".modal").forEach(m => m.classList.remove("show"));
+  ["pw","pw2","np1","np2","aTok","gTok"].forEach(i => { const e = $(i); if(e){ e.value = ""; if(/^(pw|np)/.test(i)) e.type = "password"; } });
+  $("cOut").hidden = true; $("nOut").hidden = true; gens = {};
+}
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeAll);
+function daysLeft(d){ if(!d) return null; return Math.ceil((new Date(d + "T00:00:00") - new Date()) / 864e5); }
+
+const ghHTML = p => `
+  <label>اسم مستخدم GitHub</label><input id="${p}Owner" dir="ltr" autocomplete="off">
+  <label>اسم المستودع (المتجر)</label><input id="${p}Repo" dir="ltr" placeholder="my-store">
+  <label>التوكن (Fine-grained token)</label><input id="${p}Tok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
+  <label>الفرع</label><input id="${p}Br" dir="ltr" value="main">`;
+$("ghA").innerHTML = ghHTML("a"); $("ghB").innerHTML = ghHTML("g");
+const readGh = p => ({owner:$(p+"Owner").value.trim(), repo:$(p+"Repo").value.trim(), token:$(p+"Tok").value.trim(), branch:$(p+"Br").value.trim() || "main"});
+
+function renderStatic(){
+  const s = S();
+  document.title = s.name;
+  $("storeName").textContent = s.name;
+  $("heroTitle").textContent = "أهلًا بك في " + s.name + " ✨";
+  $("heroTag").textContent = s.tagline || "";
+  $("footName").textContent = "© " + new Date().getFullYear() + " " + s.name + " - جميع الحقوق محفوظة";
+  $("waLink").href = "https://wa.me/" + s.whatsapp;
+  $("statusSel").hidden = !A;
+}
+function renderCats(){
+  const cats = ["الكل", ...new Set(PL().filter(p => !A || state.status === "all" || (state.status === "pub") === !!p.published).map(p => p.cat).filter(Boolean))];
+  if(!cats.includes(state.cat)) state.cat = "الكل";
+  $("cats").innerHTML = cats.map(c => `<button class="cat ${c===state.cat?"active":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+}
+function cardHTML(p){
+  const price = Number(p.price) || 0, old = Number(p.old) || 0;
+  const disc = old > price ? Math.round((1 - price / old) * 100) : 0;
+  const st = numOrNull(p.stock);
+  const out = p.soldout || (st !== null && st <= 0);
+  let priv = "", btns;
+  if(A){
+    const c = numOrNull(p.cost), profit = c === null ? null : price - c;
+    const margin = profit !== null && price > 0 ? Math.round(profit / price * 100) : null;
+    const dl = daysLeft(p.expiry);
+    let exp = "—";
+    if(dl !== null) exp = dl < 0 ? "⛔ منتهي الصلاحية" : (dl <= 60 ? `⚠️ ينتهي بعد ${dl} يوم` : p.expiry);
+    priv = `<div class="priv">🔒 <b>خاص بك فقط</b><br>
+      التكلفة: ${c === null ? "—" : money(c)}<br>
+      الربح للقطعة: ${profit === null ? "—" : money(profit) + (margin !== null ? " (هامش " + margin + "%)" : "")}<br>
+      المخزون: ${st === null ? "—" : st + (st === 0 ? " ⛔" : st <= 3 ? " ⚠️" : "")}<br>
+      الانتهاء: ${exp}${p.supplier ? "<br>المورّد: " + esc(p.supplier) : ""}${p.note ? "<br>📝 " + esc(p.note) : ""}</div>`;
+    btns = `<div class="row"><button class="add" data-act="edit" data-id="${p.id}">✏️ تعديل</button>
+      <button class="sm" data-act="pub" data-id="${p.id}" title="${p.published ? "إخفاء عن العامة" : "نشر للعامة"}">${p.published ? "🙈" : "🌍"}</button>
+      <button class="del" data-act="del" data-id="${p.id}">🗑</button></div>`;
+  } else {
+    btns = out ? `<button class="add" disabled>نفدت الكمية</button>`
+               : `<button class="add" data-act="order" data-id="${p.id}">🛒 اطلب عبر واتساب</button>`;
+  }
+  const meta = [p.brand, p.cat].filter(Boolean).map(esc).join(" • ");
+  return `<div class="card">
+    <div class="imgwrap">
+      ${disc ? `<div class="badge">خصم ${disc}%</div>` : ""}
+      ${A && !p.published ? `<div class="badge draft">مسودة • غير منشور</div>` : ""}
+      ${out ? `<div class="badge sold">نفدت</div>` : ""}
+      <img src="${esc(p.img || PLACEHOLDER)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+    </div>
+    <div class="info">
+      <div class="cat-name">${meta}</div>
+      <h3>${esc(p.name)}</h3>
+      <div class="desc">${esc(p.desc)}</div>
+      <div class="price">${money(price)}${disc ? `<span class="old">${money(old)}</span>` : ""}</div>
+      ${priv}${btns}
+    </div></div>`;
+}
+function renderGrid(){
+  const q = state.q.trim();
+  let list = PL().filter(p =>
+    (state.cat === "الكل" || p.cat === state.cat) &&
+    (!A || state.status === "all" || (state.status === "pub") === !!p.published) &&
+    ((p.name || "") + (p.desc || "") + (p.brand || "")).includes(q));
+  if(state.sort === "asc") list = [...list].sort((a,b) => a.price - b.price);
+  if(state.sort === "desc") list = [...list].sort((a,b) => b.price - a.price);
+  $("grid").innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty">لا توجد منتجات مطابقة 🔍</div>`;
+}
+function renderDash(){
+  const d = $("dash"); d.hidden = !A; if(!A) return;
+  let stockCost = 0, potential = 0, low = 0, out = 0, exp = 0;
+  A.db.products.forEach(p => {
+    const c = numOrNull(p.cost), s = numOrNull(p.stock), price = Number(p.price) || 0;
+    if(c !== null && s !== null && s > 0){ stockCost += c * s; potential += (price - c) * s; }
+    if(s !== null){ if(s === 0) out++; else if(s <= 3) low++; }
+    const dl = daysLeft(p.expiry); if(dl !== null && dl <= 60) exp++;
+  });
+  const pubN = A.db.products.filter(p => p.published).length;
+  d.innerHTML = `
+    <div class="stat"><small>المنتجات</small><b>${A.db.products.length}</b> <small>(${pubN} منشور)</small></div>
+    <div class="stat"><small>قيمة المخزون بالتكلفة</small><b>${money(stockCost)}</b></div>
+    <div class="stat"><small>الربح المتوقع من المخزون</small><b>${money(potential)}</b></div>
+    <div class="stat"><small>تنبيهات</small><b>${low}</b> <small>قليلة • </small><b>${out}</b> <small>نافدة • </small><b>${exp}</b> <small>قريبة الانتهاء</small></div>`;
+}
+function renderAdminBar(){
+  const bar = $("adminBar"); bar.hidden = !A; if(!A) return;
+  const live = JSON.stringify(pubData(D.store, D.products));
+  const mine = JSON.stringify(pubData(A.db.store, A.db.products.filter(p => p.published)));
+  const pend = live !== mine;
+  const sy = !A.cfg ? "☁️ غير مرتبط بـ GitHub (بياناتك على هذا الجهاز فقط)"
+    : !A.cfg.token ? "☁️ مرتبط للقراءة فقط: أضف التوكن من 🔗 لتفعيل المزامنة والنشر"
+    : ({ok:"☁️ الخزنة المشفّرة متزامنة مع GitHub", wait:"⏳ بانتظار المزامنة…", busy:"⏳ جارٍ المزامنة…",
+        err:"⚠️ فشلت المزامنة: " + (A.syncMsg || ""), conflict:"⚠️ تعارض: اضغط 🔄 لاختيار أي النسختين تعتمد"}[A.sync || "ok"]);
+  bar.innerHTML = `<div class="abar-in">
+    <div><b>🔐 لوحتي الخاصة</b> ${pend ? `<span class="pending">• ⚠️ تغييرات لم تُنشر للعامة بعد</span>` : "• ✅ المتجر العام محدّث"}<br><span class="syncs">${esc(sy)}</span></div>
+    <div class="actions">
+      <button data-a="add">➕ منتج</button>
+      <button data-a="settings">⚙️ المتجر</button>
+      <button data-a="gh">🔗 GitHub</button>
+      ${hasGh(A) ? `<button data-a="sync" title="مزامنة الآن">🔄</button>` : ""}
+      <button data-a="backup">💾 نسخة احتياطية</button>
+      <button data-a="pass">🔑</button>
+      <button class="primary" data-a="publish">🚀 نشر للعامة</button>
+      <button data-a="logout">🔒 قفل</button>
+    </div></div>`;
+}
+function renderAll(){ renderStatic(); renderCats(); renderGrid(); renderDash(); renderAdminBar(); }
+
+$("cats").onclick = e => { const c = e.target.dataset.c; if(c){ state.cat = c; renderCats(); renderGrid(); } };
+$("q").oninput = e => { state.q = e.target.value; renderGrid(); };
+$("sort").onchange = e => { state.sort = e.target.value; renderGrid(); };
+$("statusSel").onchange = e => { state.status = e.target.value; renderCats(); renderGrid(); };
+
+$("grid").onclick = async e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const id = Number(b.dataset.id), p = PL().find(x => x.id === id); if(!p) return;
+  const act = b.dataset.act;
+  if(act === "order"){
+    const msg = `مرحبًا، أريد طلب:\n• ${p.name}${p.brand ? " (" + p.brand + ")" : ""}\nالسعر: ${money(p.price)}\n\nالرجاء تأكيد التوفر وتكلفة التوصيل.`;
+    window.open(`https://wa.me/${S().whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+  if(!A) return;
+  if(act === "edit") openProduct(p);
+  if(act === "pub"){ p.published = !p.published; await persist(); renderAll(); toast(p.published ? "سيظهر للعامة بعد الضغط على «نشر للعامة»" : "سيُخفى عن العامة بعد الضغط على «نشر للعامة»"); }
+  if(act === "del" && confirm("حذف هذا المنتج نهائيًا مع بياناته الخاصة؟")){
+    A.db.products = A.db.products.filter(x => x.id !== id); await persist(); renderAll();
+  }
+};
+
+/* ===== الدخول ===== */
+async function openLogin(m){
+  if(A) return;
+  if(!window.crypto || !crypto.subtle) return toast("افتح الموقع عبر رابط https");
+  if(!m) pending = null;
+  let blob = null, idbErr = false;
+  try{ blob = await kvGet(LS_KEY); }catch(_){ idbErr = true; }
+  siteVault = null;
+  if(!blob && !m){
+    // لا توجد خزنة على هذا الجهاز/المتصفح: ابحث عن الخزنة المشفّرة المنشورة على الموقع نفسه
+    const r = await fetchSiteVault();
+    if(r.status === "found") siteVault = r.blob;
+    else if(r.status === "net" || idbErr){ return toast("تعذّر التحقق من وجود عضويتك. تأكد من الاتصال بالإنترنت وأعد المحاولة"); }
+  }
+  mode = m || ((blob || siteVault) ? "login" : "create");
+  closeAll();
+  $("pw2L").hidden = $("pw2").hidden = $("cGen").hidden = $("cNote").hidden = mode !== "create";
+  $("ghA").hidden = mode !== "connect";
+  $("wipeLink").hidden = mode !== "login";
+  $("impLink").hidden = $("ghLink").hidden = (mode === "import" || mode === "connect");
+  $("cNote").textContent = "⚠️ المستودع عام وسجله دائم: لا تنشئ العضوية بكلمة تجريبية أو ضعيفة، لأن أي نسخة تُرفع تبقى ظاهرة (مشفّرة) إلى الأبد. اترك المولّد يختار لك.";
+  $("loginHint").textContent = {
+    create:"أول مرة على هذا الجهاز: اضغط «اقتراح عشوائي» ليختار لك كلمة قوية جدًا، ثم احفظها في مدير كلمات مرور وعلى ورقة. لا يمكن استرجاعها إن نسيتها. إن كانت لديك بيانات سابقة على GitHub فاضغط «استعادة بياناتي من GitHub» بدل الإنشاء.",
+    login: siteVault ? "أدخل كلمة مرور عضويتك (هذا المتصفح جديد، سيتم جلب خزنتك المشفّرة من الموقع تلقائيًا)." : "أدخل كلمة مرور عضويتك.",
+    import:"أدخل كلمة مرور النسخة الاحتياطية لاستعادة بياناتك على هذا الجهاز.",
+    connect:"أدخل اسم حسابك والمستودع وكلمة مرور الخزنة. التوكن اختياري للقراءة فقط، ولازم للمزامنة والنشر. تُفك الخزنة على هذا الجهاز فقط."
+  }[mode];
+  $("loginBtn").textContent = {create:"إنشاء العضوية", login:"دخول", import:"استعادة", connect:"استعادة من GitHub"}[mode];
+  openM("loginM"); setTimeout(() => $("pw").focus(), 50);
+}
+async function login(){
+  const pw = $("pw").value; if(!pw) return;
+  const btn = $("loginBtn"), label = btn.textContent, m = mode;
+  btn.disabled = true; btn.textContent = "جارٍ المعالجة…";
+  await new Promise(r => setTimeout(r, 30));
+  try{
+    if(m === "create"){
+      const err = checkPw(pw, gens.c); if(err) throw {msg:err};
+      if(pw !== $("pw2").value) throw {msg:"كلمتا المرور غير متطابقتين"};
+      if(gens.c && pw === gens.c && !$("cChk").checked) throw {msg:"أكّد أنك حفظت كلمة المرور قبل المتابعة"};
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await deriveKey(pw, salt, ITER);
+      const db = {
+        store:{name:D.store.name, tagline:D.store.tagline || "", whatsapp:D.store.whatsapp},
+        products: D.products.map(p => ({...p, published:true, cost:"", stock:"", expiry:"", supplier:"", note:""}))
+      };
+      A = {key, salt, db, cfg:null, legacyIter:false, _pass:pw, sync:"ok"};
+      if(!(await persist())){ A = null; throw {msg:""}; }
+      if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    } else if(m === "connect"){
+      const c = readGh("a");
+      if(!c.owner || !c.repo) throw {msg:"أدخل اسم الحساب واسم المستودع"};
+      let text;
+      if(c.token){
+        await verifyRepo(c);
+        const cur = await ghGet(c, VAULT_PATH);
+        if(!cur) throw {msg:"لم أجد vault.enc.json في المستودع. أنشئ العضوية أولًا من الجهاز الأول وربط GitHub"};
+        text = cur.text;
+      } else {
+        const r = await fetch(`https://raw.githubusercontent.com/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/${encodeURIComponent(c.branch)}/${VAULT_PATH}?t=${Date.now()}`, {cache:"no-store"});
+        if(!r.ok) throw {msg:"لم أجد ملف الخزنة. تحقق من الاسم والمستودع والفرع"};
+        text = await r.text();
+      }
+      const b = JSON.parse(text);
+      A = await openBlob(b, pw); A._pass = pw; A.cfg = c; A.sync = "ok";
+      A.remoteTs = Number(b.ts) || A.db.updatedAt || 0;
+      await persist(true);
+    } else {
+      let blob = m === "import" ? pending : await kvGet(LS_KEY).catch(() => null);
+      const fromSite = !blob && m === "login" && !!siteVault;
+      if(fromSite) blob = siteVault;
+      A = await openBlob(blob, pw); A._pass = pw; A.sync = "ok";
+      A.remoteTs = fromSite ? (Number(blob.ts) || A.db.updatedAt || 0) : (A.db.updatedAt || 0);
+      if(fromSite && !A.cfg){
+        const h = location.hostname;   // مثال: 39beauty.github.io => الحساب 39beauty والمستودع 39beauty.github.io
+        if(/\.github\.io$/i.test(h)) A.cfg = {owner:h.split(".")[0], repo:h, token:"", branch:"main"};
+      }
+      if(m === "import" || fromSite){ await persist(true); pending = null; siteVault = null; }
+    }
+    closeAll(); renderAll(); touch(); toast("مرحبًا بك ✅");
+    if(m === "login" && hasGh(A)) pullRemote();
+  }catch(err){
+    A = null;
+    if(err instanceof SyntaxError) toast("الملف غير صالح أو تالف");
+    else if(err instanceof TypeError) toast("تعذّر الاتصال بالإنترنت");
+    else if(err && err.msg !== "") toast(err.msg || "كلمة المرور غير صحيحة");
+  }finally{ btn.disabled = false; btn.textContent = label; }
+}
+$("loginBtn").onclick = login;
+$("pw").onkeydown = $("pw2").onkeydown = e => { if(e.key === "Enter") login(); };
+$("ghLink").onclick = () => openLogin("connect");
+$("impLink").onclick = () => $("impFile").click();
+$("impFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  try{
+    const b = JSON.parse(await f.text());
+    if(!(b && b.salt && b.iv && b.ct)) throw 0;
+    pending = b; openLogin("import");
+  }catch(_){ toast("الملف غير صالح"); }
+};
+$("wipeLink").onclick = async () => {
+  if(!confirm("سيُحذف كل ما في الخزنة المحلية (بما فيها التوكن) من هذا الجهاز. النسخة على GitHub تبقى. متأكد؟")) return;
+  await kvDel(LS_KEY); toast("تم المسح"); openLogin();
+};
+
+/* القفل التلقائي */
+function lock(){
+  const a = A;
+  if(a && hasGh(a) && a.sync === "wait"){ clearTimeout(pushT); pushVault(false, a); }
+  A = null; clearTimeout(lockTimer); closeAll(); state.status = "all"; $("statusSel").value = "all"; renderAll();
+}
+function touch(){ clearTimeout(lockTimer); if(A) lockTimer = setTimeout(() => { lock(); toast("🔒 قُفلت العضوية تلقائيًا"); }, LOCK_MS); }
+["click","keydown","touchstart"].forEach(ev => document.addEventListener(ev, touch, {passive:true}));
+window.addEventListener("beforeunload", e => { if(A && (A.sync === "wait" || A.sync === "busy")){ e.preventDefault(); e.returnValue = ""; } });
+
+/* فتح العضوية: اضغط 5 مرات على سطر الحقوق في الأسفل، أو أضف #admin للرابط */
+let taps = 0, tapT;
+$("footName").onclick = () => { taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500); if(taps >= 5){ taps = 0; openLogin(); } };
+if(location.hash === "#admin") openLogin();
+window.addEventListener("hashchange", () => { if(location.hash === "#admin") openLogin(); });
+
+/* ===== أدوات اللوحة ===== */
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function openGh(){
+  const c = A.cfg || {};
+  $("gOwner").value = c.owner || ""; $("gRepo").value = c.repo || ""; $("gTok").value = ""; $("gBr").value = c.branch || "main";
+  $("gTok").placeholder = c.token ? "•••• محفوظ — اتركه فارغًا للإبقاء عليه" : "github_pat_...";
+  $("unlinkGh").hidden = !c.owner;
+  openM("ghM");
+}
+$("adminBar").onclick = async e => {
+  const a = e.target.closest("[data-a]")?.dataset.a; if(!a) return;
+  if(a === "add") openProduct(null);
+  if(a === "settings"){ const s = A.db.store; $("sName").value = s.name; $("sTag").value = s.tagline || ""; $("sWa").value = s.whatsapp; openM("setM"); }
+  if(a === "pass") openM("pwM");
+  if(a === "gh") openGh();
+  if(a === "publish") publish();
+  if(a === "sync"){
+    if(A.sync === "conflict"){
+      if(confirm("موافق = تحميل نسخة GitHub (وتُهمل تعديلات هذا الجهاز غير المرفوعة).\nإلغاء = الإبقاء على نسخة هذا الجهاز ورفعها فوق GitHub.")){
+        try{ const cur = await ghGet(A.cfg, VAULT_PATH); await loadRemote(JSON.parse(cur.text)); toast("تم تحميل نسخة GitHub"); }
+        catch(err){ toast((err && err.msg) || "تعذّر التحميل"); }
+      } else pushVault(true);
+    } else if(A.sync === "err") pushVault(false); else pullRemote();
+  }
+  if(a === "backup"){
+    if(!(await persist(true))) return;
+    const blob = await seal(A, {db:A.db});
+    download("beauty-backup-" + new Date().toISOString().slice(0,10) + ".enc.json", JSON.stringify(blob), "application/json");
+    toast("احتفظ بالملف في مكان آمن");
+  }
+  if(a === "logout"){ lock(); toast("تم القفل"); }
+};
+$("saveGh").onclick = async () => {
+  const c = readGh("g"); if(!c.token && A.cfg && A.cfg.token) c.token = A.cfg.token;
+  if(!c.owner || !c.repo || !c.token) return toast("أكمل الحقول كلها (الاسم والمستودع والتوكن)");
+  const btn = $("saveGh"); btn.disabled = true; btn.textContent = "جارٍ الاختبار…";
+  try{
+    await verifyRepo(c);
+    A.cfg = c; A.sync = "ok"; await persist(true); closeAll(); toast("تم الربط ✅ جارٍ مزامنة الخزنة…");
+    await pullRemote(); renderAll();
+  }catch(err){ toast((err && err.msg) || "تعذّر الاتصال بـ GitHub"); }
+  finally{ btn.disabled = false; btn.textContent = "حفظ واختبار الاتصال"; }
+};
+$("unlinkGh").onclick = async () => {
+  if(!confirm("سيُحذف التوكن من هذا الجهاز وتتوقف المزامنة والنشر. ما على GitHub يبقى كما هو. متابعة؟")) return;
+  A.cfg = null; A.sync = "ok"; await persist(true); closeAll(); renderAll();
+};
+$("exportMan").onclick = () => {
+  const out = pubData(A.db.store, A.db.products.filter(p => p.published));
+  download("data.js", dataJsText(out), "text/javascript");
+  toast("ارفع data.js إلى المستودع يدويًا");
+};
+$("saveSet").onclick = async () => {
+  const s = A.db.store;
+  s.name = $("sName").value.trim() || "متجري"; s.tagline = $("sTag").value.trim(); s.whatsapp = $("sWa").value.replace(/\D/g, "");
+  await persist(); closeAll(); renderAll();
+};
+$("savePw").onclick = async () => {
+  const a = $("np1").value, b = $("np2").value;
+  const err = checkPw(a, gens.n); if(err) return toast(err);
+  if(a !== b) return toast("كلمتا المرور غير متطابقتين");
+  if(gens.n && a === gens.n && !$("nChk").checked) return toast("أكّد أنك حفظت كلمة المرور");
+  const btn = $("savePw"); btn.disabled = true;
+  A.salt = crypto.getRandomValues(new Uint8Array(16)); A.key = await deriveKey(a, A.salt, ITER); A._pass = a;
+  await persist(); btn.disabled = false; closeAll(); toast("تم تغيير كلمة المرور");
+};
+
+function openProduct(p){
+  $("prodTitle").textContent = p ? "تعديل منتج" : "منتج جديد";
+  $("eId").value = p ? p.id : "";
+  $("eName").value = p?.name || ""; $("eBrand").value = p?.brand || ""; $("eCat").value = p?.cat || "";
+  $("ePrice").value = p ? p.price : ""; $("eOld").value = p?.old || "";
+  $("eDesc").value = p?.desc || ""; $("eImg").value = p?.img || ""; $("eFile").value = "";
+  $("ePub").checked = p ? !!p.published : true; $("eSold").checked = !!p?.soldout;
+  $("eCost").value = p?.cost ?? ""; $("eStock").value = p?.stock ?? "";
+  $("eExp").value = p?.expiry || ""; $("eSup").value = p?.supplier || ""; $("eNote").value = p?.note || "";
+  openM("prodM");
+}
+$("eFile").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => {
+    const s = Math.min(1, 600 / Math.max(im.width, im.height));
+    const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    $("eImg").value = c.toDataURL("image/jpeg", 0.72); toast("تم تجهيز الصورة");
+  }; im.src = r.result; };
+  r.readAsDataURL(f);
+};
+$("saveProd").onclick = async () => {
+  const name = $("eName").value.trim(), ps = $("ePrice").value;
+  if(!name || ps === "") return toast("أدخل اسم المنتج وسعر البيع");
+  const n = v => v === "" ? "" : Number(v);
+  const eid = $("eId").value, id = eid ? Number(eid) : Date.now();
+  const p = {
+    id, name, brand:$("eBrand").value.trim(), cat:$("eCat").value.trim() || "عام",
+    price:Number(ps), old:n($("eOld").value), desc:$("eDesc").value.trim(), img:$("eImg").value.trim(),
+    published:$("ePub").checked, soldout:$("eSold").checked,
+    cost:n($("eCost").value), stock:n($("eStock").value), expiry:$("eExp").value,
+    supplier:$("eSup").value.trim(), note:$("eNote").value.trim()
+  };
+  const i = A.db.products.findIndex(x => x.id === id);
+  if(i >= 0) A.db.products[i] = p; else A.db.products.unshift(p);
+  await persist(); closeAll(); renderAll();
+};
+
+renderAll();
+</script>
+</body>
+</html>
