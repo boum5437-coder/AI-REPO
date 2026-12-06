@@ -1,0 +1,147 @@
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo" id="storeName"></div>
+    <div class="search"><input id="q" type="search" data-i18n-ph="ابحث عن منتج..." placeholder="ابحث عن منتج..."></div>
+    <button class="langbtn" id="langBtn" type="button"></button>
+  </div>
+</header>
+
+<div id="adminBar" hidden></div>
+
+<section class="hero">
+  <h1 id="heroTitle"></h1>
+  <p id="heroTag"></p>
+</section>
+
+<main>
+  <div id="dash" class="dash" hidden></div>
+  <div class="tools">
+    <div class="cats" id="cats"></div>
+    <div class="rowtools">
+      <select id="statusSel" hidden>
+        <option value="all" data-i18n>كل المنتجات</option>
+        <option value="pub" data-i18n>المنشورة فقط</option>
+        <option value="draft" data-i18n>المسودات فقط</option>
+      </select>
+      <select id="sort">
+        <option value="" data-i18n>الترتيب الافتراضي</option>
+        <option value="asc" data-i18n>السعر: الأقل أولًا</option>
+        <option value="desc" data-i18n>السعر: الأعلى أولًا</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <p id="footName"></p>
+  <p style="margin-top:8px"><span data-i18n>للتواصل:</span> <a id="waLink" href="#" target="_blank" rel="noopener" data-i18n>واتساب</a></p>
+</footer>
+
+<!-- الدخول / الإنشاء / الاستيراد / الاستعادة من GitHub -->
+<div class="modal" id="loginM"><div class="box">
+  <h2 data-i18n>🔐 عضويتي</h2>
+  <p class="hint" id="loginHint"></p>
+  <div id="ghA" hidden></div>
+  <label data-i18n>كلمة المرور</label>
+  <input type="password" id="pw" autocomplete="off">
+  <label id="pw2L" data-i18n>أعد كتابة كلمة المرور</label>
+  <input type="password" id="pw2" autocomplete="off">
+  <div id="cGen"></div>
+  <p class="pwnote" id="cNote"></p>
+  <div class="btns"><button class="b-ok" id="loginBtn">دخول</button><button class="b-cancel" data-close data-i18n>إلغاء</button></div>
+  <button class="link" id="ghLink" data-i18n>☁️ استعادة بياناتي من GitHub (جهاز جديد)</button>
+  <button class="link" id="impLink" data-i18n>📥 استيراد ملف نسخة احتياطية مشفّر</button>
+  <button class="link red" id="wipeLink" data-i18n>نسيت كلمة المرور؟ مسح الخزنة من هذا الجهاز</button>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
+</div></div>
+
+<!-- ربط GitHub -->
+<div class="modal" id="ghM"><div class="box">
+  <h2 data-i18n>🔗 ربط GitHub</h2>
+  <p class="hint" data-i18n="gh_hint"></p>
+  <div id="ghB"></div>
+  <details>
+    <summary data-i18n>📖 كيف أنشئ التوكن؟</summary>
+    <div data-i18n-html="gh_help"></div>
+  </details>
+  <div class="btns"><button class="b-ok" id="saveGh" data-i18n>حفظ واختبار الاتصال</button><button class="b-cancel" data-close data-i18n>إلغاء</button></div>
+  <button class="link" id="exportMan" data-i18n>⬇️ تصدير data.js يدويًا (بدون GitHub API)</button>
+  <button class="link red" id="unlinkGh" data-i18n>فك الربط وحذف التوكن من هذا الجهاز</button>
+</div></div>
+
+<!-- المنتج -->
+<div class="modal" id="prodM"><div class="box">
+  <h2 id="prodTitle">منتج</h2>
+  <input type="hidden" id="eId">
+  <label data-i18n>اسم المنتج (بالعربية)</label><input id="eName">
+  <label data-i18n>اسم المنتج (بالفرنسية)</label><input id="eNameFr" dir="ltr">
+  <div class="two">
+    <div><label data-i18n>الماركة</label><input id="eBrand"></div>
+    <div></div>
+  </div>
+  <div class="two">
+    <div><label data-i18n>القسم (بالعربية)</label><input id="eCat" list="catList" data-i18n-ph="اختر أو اكتب" placeholder="اختر أو اكتب"></div>
+    <div><label data-i18n>القسم (بالفرنسية)</label><input id="eCatFr" list="catListFr" dir="ltr"></div>
+  </div>
+  <datalist id="catList">
+    <option>العناية بالبشرة</option><option>المكياج</option><option>العطور</option>
+    <option>العناية بالشعر</option><option>العناية بالجسم</option>
+    <option>أدوات التجميل</option><option>العناية بالأظافر</option><option>مجموعات هدايا</option>
+  </datalist>
+  <datalist id="catListFr">
+    <option>Soins de la peau</option><option>Maquillage</option><option>Parfums</option>
+    <option>Soins capillaires</option><option>Soins du corps</option>
+    <option>Accessoires de beauté</option><option>Soins des ongles</option><option>Coffrets cadeaux</option>
+  </datalist>
+  <div class="two">
+    <div><label data-i18n>سعر البيع (د.ج)</label><input id="ePrice" type="number" min="0"></div>
+    <div><label data-i18n>السعر قبل الخصم (اختياري)</label><input id="eOld" type="number" min="0"></div>
+  </div>
+  <label data-i18n>الوصف (بالعربية)</label><textarea id="eDesc" rows="2"></textarea>
+  <label data-i18n>الوصف (بالفرنسية)</label><textarea id="eDescFr" rows="2" dir="ltr"></textarea>
+  <button type="button" class="link" id="trProd" data-i18n>🌐 ترجمة الحقول الفارغة إلى الفرنسية تلقائيًا</button>
+  <label data-i18n>رابط الصورة أو مسارها مثل img/a.jpg</label><input id="eImg" data-i18n-ph="اتركه فارغًا إن اخترت صورة من جهازك" placeholder="اتركه فارغًا إن اخترت صورة من جهازك">
+  <label data-i18n>أو اختر صورة من جهازك (تُرفع تلقائيًا عند النشر)</label><input type="file" id="eFile" accept="image/*">
+  <div class="chk"><input type="checkbox" id="ePub" checked><label for="ePub" data-i18n>منشور للعامة في المتجر</label></div>
+  <div class="chk"><input type="checkbox" id="eSold"><label for="eSold" data-i18n>نفدت الكمية (إظهارها للزوار)</label></div>
+  <div class="sec">
+    <h4 data-i18n>🔒 خاص بك فقط — لا يُنشر أبدًا</h4>
+    <div class="two">
+      <div><label data-i18n>سعر التكلفة (د.ج)</label><input id="eCost" type="number" min="0"></div>
+      <div><label data-i18n>الكمية في المخزون</label><input id="eStock" type="number" min="0"></div>
+    </div>
+    <div class="two">
+      <div><label data-i18n>تاريخ انتهاء الصلاحية</label><input id="eExp" type="date"></div>
+      <div><label data-i18n>المورّد</label><input id="eSup"></div>
+    </div>
+    <label data-i18n>ملاحظة خاصة</label><input id="eNote">
+  </div>
+  <div class="btns"><button class="b-ok" id="saveProd" data-i18n>حفظ</button><button class="b-cancel" data-close data-i18n>إلغاء</button></div>
+</div></div>
+
+<!-- إعدادات المتجر -->
+<div class="modal" id="setM"><div class="box">
+  <h2 data-i18n>⚙️ إعدادات المتجر</h2>
+  <label data-i18n>اسم المتجر (بالعربية)</label><input id="sName">
+  <label data-i18n>اسم المتجر (بالفرنسية)</label><input id="sNameFr" dir="ltr">
+  <label data-i18n>الشعار الفرعي (بالعربية)</label><input id="sTag">
+  <label data-i18n>الشعار الفرعي (بالفرنسية)</label><input id="sTagFr" dir="ltr">
+  <button type="button" class="link" id="trSet" data-i18n>🌐 ترجمة الحقول الفارغة إلى الفرنسية تلقائيًا</button>
+  <label data-i18n>رقم واتساب (213550123456 بدون + وبدون 0 بعد 213)</label><input id="sWa" inputmode="tel" dir="ltr">
+  <div class="btns"><button class="b-ok" id="saveSet" data-i18n>حفظ</button><button class="b-cancel" data-close data-i18n>إلغاء</button></div>
+</div></div>
+
+<!-- تغيير كلمة المرور -->
+<div class="modal" id="pwM"><div class="box">
+  <h2 data-i18n>🔑 تغيير كلمة المرور</h2>
+  <p class="hint" data-i18n>⚠️ سجل المستودع العام يحتفظ بالنسخ القديمة من الخزنة، وتبقى مشفّرة بكلمة المرور القديمة. تغيير الكلمة لا يمحوها. غيّر الكلمة فقط إلى كلمة أقوى، ولا تعتمد عليه لتعويض كلمة ضعيفة سبق استعمالها.</p>
+  <label data-i18n>كلمة المرور الجديدة</label><input type="password" id="np1" autocomplete="off">
+  <label data-i18n>أعد كتابتها</label><input type="password" id="np2" autocomplete="off">
+  <div id="nGen"></div>
+  <div class="btns"><button class="b-ok" id="savePw" data-i18n>تغيير</button><button class="b-cancel" data-close data-i18n>إلغاء</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>

@@ -1,0 +1,18 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1000,'height':800})
+    errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: m.type=='error' and errs.append(m.text))
+    pg.goto('http://localhost:8080/index.html'); pg.wait_for_timeout(800)
+    print('AR', pg.evaluate("[document.documentElement.dir, document.getElementById('heroTitle').textContent, document.querySelector('.card h3').textContent]"))
+    pg.screenshot(path='.tmp/ar.png')
+    pg.click('#langBtn'); pg.wait_for_timeout(500)
+    print('FR', pg.evaluate("[document.documentElement.dir, document.getElementById('heroTitle').textContent, document.getElementById('heroTag').textContent, [...document.querySelectorAll('.card h3')].map(x=>x.textContent), [...document.querySelectorAll('.cat')].map(x=>x.textContent), document.querySelector('.add').textContent, document.getElementById('q').placeholder, document.getElementById('footName').textContent]"))
+    pg.screenshot(path='.tmp/fr.png')
+    pg.reload(); pg.wait_for_timeout(600)
+    print('RELOAD', pg.evaluate("[document.documentElement.dir, document.getElementById('heroTitle').textContent]"))
+    ctx2=b.new_context(); pg2=ctx2.new_page(); pg2.goto('http://localhost:8080/index.html'); pg2.wait_for_timeout(500)
+    print('NEWVISITOR', pg2.evaluate("document.documentElement.dir"))
+    pg.click('#langBtn'); pg.reload(); pg.wait_for_timeout(500)
+    print('BACK AR', pg.evaluate("document.documentElement.dir"))
+    print('ERRS',errs)
+    b.close()
