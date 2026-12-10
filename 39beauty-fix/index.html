@@ -56,7 +56,24 @@
   .info{padding:14px;display:flex;flex-direction:column;gap:7px;flex:1}
   .cat-name{color:var(--muted);font-size:.8rem}
   .info h3{font-size:1.02rem}
-  .desc{color:var(--muted);font-size:.88rem;flex:1}
+  .descw{flex:1}
+  .desc{color:var(--muted);font-size:.88rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .more{background:none;color:var(--main);font-weight:700;font-size:.85rem;padding:2px 0;margin-top:2px;text-decoration:underline}
+  .more[hidden]{display:none}
+  .card [data-act="view"]{cursor:pointer}
+  .card h3[data-act="view"]:hover{color:var(--main)}
+  #viewM .box{width:min(820px,100%);padding:0;position:relative;overflow:auto}
+  .pv{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .pv-img{position:relative;background:#f6e9ed;display:flex;align-items:center;justify-content:center;min-height:260px}
+  .pv-img img{width:100%;height:100%;max-height:78vh;object-fit:contain;display:block}
+  .pv-body{padding:26px 24px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .pv-body h2{font-size:1.3rem;line-height:1.6;margin:0}
+  .pv-body .price{font-size:1.5rem}
+  .pv-desc{color:#444;line-height:1.9;white-space:pre-line;word-break:break-word}
+  .pv-body .add{margin-top:auto}
+  .pv-x{position:absolute;top:10px;inset-inline-end:10px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:1.1rem;font-weight:700;line-height:1}
+  @media(max-width:700px){.pv{grid-template-columns:1fr}.pv-img img{max-height:55vh}.pv-body{padding:18px}}
+  body.noscroll{overflow:hidden}
   .price{font-weight:800;color:var(--main);font-size:1.2rem}
   .old{color:var(--muted);text-decoration:line-through;font-size:.9rem;margin-inline-start:8px;font-weight:400}
   .add{background:var(--main);color:#fff;padding:10px;border-radius:10px;font-weight:600;width:100%}
@@ -249,6 +266,12 @@
   <div class="btns"><button class="b-ok" id="savePw" data-i18n>تغيير</button><button class="b-cancel" data-close data-i18n>إلغاء</button></div>
 </div></div>
 
+<!-- نافذة تفاصيل المنتج -->
+<div class="modal" id="viewM"><div class="box" role="dialog" aria-modal="true">
+  <button class="pv-x" id="viewX" type="button" aria-label="إغلاق">✕</button>
+  <div id="viewB"></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script>')</script>
 <script>
@@ -280,7 +303,7 @@ const FR = {
   "ابحث عن منتج...":"Rechercher un produit...",
   "كل المنتجات":"Tous les produits","المنشورة فقط":"Publiés uniquement","المسودات فقط":"Brouillons uniquement",
   "الترتيب الافتراضي":"Tri par défaut","السعر: الأقل أولًا":"Prix : du plus bas au plus haut","السعر: الأعلى أولًا":"Prix : du plus haut au plus bas",
-  "للتواصل:":"Contact :","واتساب":"WhatsApp","الكل":"Tout","عام":"Général",
+  "للتواصل:":"Contact :","واتساب":"WhatsApp","الكل":"Tout","عام":"Général","مزيد":"Voir plus","إغلاق":"Fermer","✏️ تعديل":"✏️ Modifier",
   "أهلًا بك في {0} ✨":"Bienvenue chez {0} ✨",
   "© {0} {1} - جميع الحقوق محفوظة":"© {0} {1} - Tous droits réservés",
   "لا توجد منتجات مطابقة 🔍":"Aucun produit correspondant 🔍",
@@ -534,6 +557,7 @@ async function fillPair(arEl, frEl, dict){
 
 const LS_KEY = "vault_v3", VAULT_PATH = "vault.enc.json";
 const ITER = 1500000, PAD = 32768, LOCK_MS = 5 * 60 * 1000, PUSH_DELAY = 20000;
+let viewId = null;   // المنتج المعروض في النافذة
 let A = null;   // {key,salt,db,cfg,_pass,remoteTs,sync} — في الذاكرة فقط ويُمسح عند القفل
 let lockTimer = null, pushT = null, mode = "login", pending = null, gens = {}, siteVault = null;
 // جلب الخزنة المشفّرة المنشورة على نفس الموقع. الحالات: found / none (غير موجودة) / net (خطأ اتصال)
@@ -780,6 +804,7 @@ function toast(msg){ const el = $("toast"); el.textContent = t(msg); el.classLis
 function openM(id){ $(id).classList.add("show"); }
 function closeAll(){
   document.querySelectorAll(".modal").forEach(m => m.classList.remove("show"));
+  viewId = null; document.body.classList.remove("noscroll");
   ["pw","pw2","np1","np2","aTok","gTok"].forEach(i => { const e = $(i); if(e){ e.value = ""; if(/^(pw|np)/.test(i)) e.type = "password"; } });
   $("cOut").hidden = true; $("nOut").hidden = true; gens = {};
 }
@@ -841,12 +866,13 @@ function cardHTML(p){
       ${disc ? `<div class="badge">${t("خصم {0}%", disc)}</div>` : ""}
       ${A && !p.published ? `<div class="badge draft">${t("مسودة • غير منشور")}</div>` : ""}
       ${out ? `<div class="badge sold">${t("نفدت")}</div>` : ""}
-      <img src="${esc(p.img || PLACEHOLDER)}" alt="${esc(pname)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+      <img src="${esc(p.img || PLACEHOLDER)}" alt="${esc(pname)}" loading="lazy" data-act="view" data-id="${p.id}" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
     </div>
     <div class="info">
       <div class="cat-name">${meta}</div>
-      <h3>${esc(pname)}</h3>
-      <div class="desc">${esc(loc(p, "desc"))}</div>
+      <h3 data-act="view" data-id="${p.id}">${esc(pname)}</h3>
+      <div class="descw"><div class="desc">${esc(loc(p, "desc"))}</div>
+        <button class="more" type="button" data-act="view" data-id="${p.id}" hidden>${t("مزيد")}</button></div>
       <div class="price">${money(price)}${disc ? `<span class="old">${money(old)}</span>` : ""}</div>
       ${priv}${btns}
     </div></div>`;
@@ -860,7 +886,58 @@ function renderGrid(){
   if(state.sort === "asc") list = [...list].sort((a,b) => a.price - b.price);
   if(state.sort === "desc") list = [...list].sort((a,b) => b.price - a.price);
   $("grid").innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty">${t("لا توجد منتجات مطابقة 🔍")}</div>`;
+  fitMore();
 }
+function fitMore(){
+  document.querySelectorAll("#grid .descw").forEach(w => {
+    const d = w.querySelector(".desc"), b = w.querySelector(".more");
+    if(d && b) b.hidden = !(d.scrollHeight > d.clientHeight + 1);
+  });
+}
+window.addEventListener("resize", fitMore);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitMore);
+
+/* ===== نافذة تفاصيل المنتج ===== */
+function orderProduct(p){
+  const msg = t("مرحبًا، أريد طلب:\n• {0}\nالسعر: {1}\n\nالرجاء تأكيد التوفر وتكلفة التوصيل.", loc(p, "name") + (p.brand ? " (" + p.brand + ")" : ""), money(p.price));
+  window.open(`https://wa.me/${S().whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+function renderView(){
+  const p = PL().find(x => x.id === viewId); if(!p){ closeView(); return; }
+  const price = Number(p.price) || 0, old = Number(p.old) || 0;
+  const disc = old > price ? Math.round((1 - price / old) * 100) : 0;
+  const st = numOrNull(p.stock), out = p.soldout || (st !== null && st <= 0);
+  const pname = loc(p, "name");
+  const meta = [p.brand, catLabel(p.cat)].filter(Boolean).map(esc).join(" • ");
+  const btn = A ? `<button class="add" type="button" data-vact="edit">${t("✏️ تعديل")}</button>`
+    : out ? `<button class="add" disabled>${t("نفدت الكمية")}</button>`
+          : `<button class="add" type="button" data-vact="order">${t("🛒 اطلب عبر واتساب")}</button>`;
+  $("viewB").innerHTML = `<div class="pv">
+    <div class="pv-img">
+      ${disc ? `<div class="badge">${t("خصم {0}%", disc)}</div>` : ""}
+      ${out ? `<div class="badge sold">${t("نفدت")}</div>` : ""}
+      <img src="${esc(p.img || PLACEHOLDER)}" alt="${esc(pname)}" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+    </div>
+    <div class="pv-body">
+      <div class="cat-name">${meta}</div>
+      <h2>${esc(pname)}</h2>
+      <div class="price">${money(price)}${disc ? `<span class="old">${money(old)}</span>` : ""}</div>
+      <div class="pv-desc">${esc(loc(p, "desc"))}</div>
+      ${btn}
+    </div></div>`;
+  $("viewX").setAttribute("aria-label", t("إغلاق"));
+}
+function openView(id){ viewId = id; renderView(); if(viewId === null) return; openM("viewM"); document.body.classList.add("noscroll"); $("viewM").querySelector(".box").scrollTop = 0; }
+function closeView(){ viewId = null; $("viewM").classList.remove("show"); document.body.classList.remove("noscroll"); }
+$("viewX").onclick = closeView;
+$("viewM").onclick = e => {
+  if(e.target === $("viewM")) return closeView();
+  const b = e.target.closest("[data-vact]"); if(!b) return;
+  const p = PL().find(x => x.id === viewId); if(!p) return;
+  if(b.dataset.vact === "order") orderProduct(p);
+  if(b.dataset.vact === "edit" && A){ closeView(); openProduct(p); }
+};
+document.addEventListener("keydown", e => { if(e.key === "Escape" && viewId !== null) closeView(); });
 function renderDash(){
   const d = $("dash"); d.hidden = !A; if(!A) return;
   let stockCost = 0, potential = 0, low = 0, out = 0, exp = 0;
@@ -901,7 +978,7 @@ function renderAdminBar(){
       <button data-a="logout">${t("🔒 قفل")}</button>
     </div></div>`;
 }
-function renderAll(){ renderStatic(); renderCats(); renderGrid(); renderDash(); renderAdminBar(); }
+function renderAll(){ renderStatic(); renderCats(); renderGrid(); renderDash(); renderAdminBar(); if(viewId !== null) renderView(); }
 
 $("cats").onclick = e => { const c = e.target.dataset.c; if(c){ state.cat = c; renderCats(); renderGrid(); } };
 $("q").oninput = e => { state.q = e.target.value; renderGrid(); };
@@ -912,10 +989,8 @@ $("grid").onclick = async e => {
   const b = e.target.closest("[data-act]"); if(!b) return;
   const id = Number(b.dataset.id), p = PL().find(x => x.id === id); if(!p) return;
   const act = b.dataset.act;
-  if(act === "order"){
-    const msg = t("مرحبًا، أريد طلب:\n• {0}\nالسعر: {1}\n\nالرجاء تأكيد التوفر وتكلفة التوصيل.", loc(p, "name") + (p.brand ? " (" + p.brand + ")" : ""), money(p.price));
-    window.open(`https://wa.me/${S().whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
-  }
+  if(act === "view") return openView(id);
+  if(act === "order") orderProduct(p);
   if(!A) return;
   if(act === "edit") openProduct(p);
   if(act === "pub"){ p.published = !p.published; await persist(); renderAll(); toast(p.published ? "سيظهر للعامة بعد الضغط على «نشر للعامة»" : "سيُخفى عن العامة بعد الضغط على «نشر للعامة»"); }
