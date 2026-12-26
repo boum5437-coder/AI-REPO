@@ -123,9 +123,12 @@ public partial class MainForm : Form
 		tabs = new TabControl();
 		((Control)tabs).Dock = (DockStyle)5;
 		tabs.RightToLeftLayout = true;
+		tabs.TabPages.Add(DeviceTab());
 		tabs.TabPages.Add(SpeedTab());
 		tabs.TabPages.Add(AppsTab());
 		tabs.TabPages.Add(BackgroundTab());
+		tabs.TabPages.Add(SecurityTab());
+		tabs.TabPages.Add(ContactsTab());
 		tabs.TabPages.Add(HelpTab());
 		log = ReadOnlyBox((DockStyle)2);
 		((Control)log).Height = 130;
@@ -134,10 +137,10 @@ public partial class MainForm : Form
 		((Control)progress).Height = 8;
 		progress.Style = (ProgressBarStyle)2;
 		((Control)progress).Visible = false;
-		((Control)this).Controls.Add((Control)(object)tabs);
-		((Control)this).Controls.Add((Control)(object)progress);
-		((Control)this).Controls.Add((Control)(object)log);
-		((Control)this).Controls.Add((Control)(object)status);
+		((Control)this).Controls.Add((Control)tabs);
+		((Control)this).Controls.Add((Control)progress);
+		((Control)this).Controls.Add((Control)log);
+		((Control)this).Controls.Add((Control)status);
 	}
 
 	private CheckBox Option(FlowLayoutPanel parent, string text, bool on)
@@ -271,8 +274,8 @@ public partial class MainForm : Form
 	{
 		TabPage val = new TabPage("طريقة الاستعمال");
 		TextBox val2 = ReadOnlyBox((DockStyle)5);
-		((Control)val2).Text = string.Join("\r\n", new string[] { "1) في الهاتف: الإعدادات > حول الهاتف > اضغط على \"رقم الإصدار\" (Build number) سبع مرات.", "2) ارجع إلى الإعدادات > خيارات المطور > فع\u0651ل \"تصحيح أخطاء USB\".", "3) في هواتف شاومي فع\u0651ل أيضا\u064b \"تصحيح USB (إعدادات الأمان)\".", "4) وص\u0651ل الهاتف بالكابل، ثم وافق على رسالة \"السماح بتصحيح USB\" التي تظهر على شاشة الهاتف.", "لإيقاف التشغيل التلقائي أو تحسين البطارية: افتح تبويب \"الخلفية والتشغيل التلقائي\"، اختر الخيار، ابحث عن التطبيق وعلمه ثم اضغط الزر الأخضر.", "5) اضغط \"فحص الهاتف\"، ثم \"تسريع آمن الآن\"، ثم أعد تشغيل الهاتف.", string.Empty, "إذا لم يظهر الهاتف على ويندوز 7: ثب\u0651ت تعريف USB الخاص بالشركة (مثل Samsung USB Driver)", "أو تعريف Google USB Driver، وجر\u0651ب كابلا\u064b آخر ومنفذ USB 2.0.", string.Empty, "للأمان: كل تغيير ي\u064fسج\u064e\u0651ل في مجلد backup، وزر \"استعادة كل شيء\" يرجعه.", "لا تحذف مجلد backup. التطبيقات المهمة للنظام محمية ولا يمكن تعطيلها.", string.Empty, "مهم: لا يستطيع أي برنامج أن يجعل هاتفا\u064b قديما\u064b لا يعلق أبدا\u064b. هذا البرنامج يزيل الحمل الزائد فقط." });
-		((Control)val).Controls.Add((Control)(object)val2);
+		((Control)val2).Text = string.Join("\r\n", new string[] { "1) في الهاتف: الإعدادات > حول الهاتف > اضغط على \"رقم الإصدار\" (Build number) سبع مرات.", "2) ارجع إلى الإعدادات > خيارات المطور > فع\u0651ل \"تصحيح أخطاء USB\".", "3) في هواتف شاومي فع\u0651ل أيضا\u064b \"تصحيح USB (إعدادات الأمان)\".", "4) وص\u0651ل الهاتف بالكابل، ثم وافق على رسالة \"السماح بتصحيح USB\" التي تظهر على شاشة الهاتف.", "لإيقاف التشغيل التلقائي أو تحسين البطارية: افتح تبويب \"الخلفية والتشغيل التلقائي\"، اختر الخيار، ابحث عن التطبيق وعلمه ثم اضغط الزر الأخضر.", "لنقل الأرقام: في تبويب \"جهات الاتصال\" حملها من الهاتف القديم واحفظ الملف، ثم وصل الهاتف الجديد واضغط \"إرسال الملف\".", "5) اضغط \"فحص الهاتف\"، ثم \"تسريع آمن الآن\"، ثم أعد تشغيل الهاتف.", string.Empty, "إذا لم يظهر الهاتف على ويندوز 7: ثب\u0651ت تعريف USB الخاص بالشركة (مثل Samsung USB Driver)", "أو تعريف Google USB Driver، وجر\u0651ب كابلا\u064b آخر ومنفذ USB 2.0.", string.Empty, "للأمان: كل تغيير ي\u064fسج\u064e\u0651ل في مجلد backup، وزر \"استعادة كل شيء\" يرجعه.", "لا تحذف مجلد backup. التطبيقات المهمة للنظام محمية ولا يمكن تعطيلها.", string.Empty, "مهم: لا يستطيع أي برنامج أن يجعل هاتفا\u064b قديما\u064b لا يعلق أبدا\u064b. هذا البرنامج يزيل الحمل الزائد فقط." });
+		((Control)val).Controls.Add((Control)val2);
 		return val;
 	}
 
@@ -293,7 +296,7 @@ public partial class MainForm : Form
 			}
 			adb.StartServer();
 			Log("جاهز.");
-		}, null);
+		}, StartWatching);
 	}
 
 	protected override void OnFormClosing(FormClosingEventArgs e)
@@ -308,6 +311,10 @@ public partial class MainForm : Form
 	protected override void OnFormClosed(FormClosedEventArgs e)
 	{
 		base.OnFormClosed(e);
+		if (watcher != null)
+		{
+			watcher.Stop();
+		}
 		try
 		{
 			if (adb != null)
@@ -382,12 +389,17 @@ public partial class MainForm : Form
 
 	private void Tell(string message, MessageBoxIcon icon)
 	{
-		MessageBox.Show((IWin32Window)(object)this, message, ((Control)this).Text, (MessageBoxButtons)0, icon, (MessageBoxDefaultButton)0, (MessageBoxOptions)1572864);
+		dialogs++;
+		MessageBox.Show((IWin32Window)this, message, ((Control)this).Text, (MessageBoxButtons)0, icon, (MessageBoxDefaultButton)0, (MessageBoxOptions)1572864);
+		dialogs--;
 	}
 
 	private bool Ask(string message)
 	{
-		return (int)MessageBox.Show((IWin32Window)(object)this, message, ((Control)this).Text, (MessageBoxButtons)4, (MessageBoxIcon)32, (MessageBoxDefaultButton)256, (MessageBoxOptions)1572864) == 6;
+		dialogs++;
+		bool result = (int)MessageBox.Show((IWin32Window)this, message, ((Control)this).Text, (MessageBoxButtons)4, (MessageBoxIcon)32, (MessageBoxDefaultButton)256, (MessageBoxOptions)1572864) == 6;
+		dialogs--;
+		return result;
 	}
 
 	private Phone Connect()

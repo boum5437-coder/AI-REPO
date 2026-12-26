@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -44,7 +45,7 @@ public class Journal
 	private static string Id(string entry)
 	{
 		string[] array = entry.Split(new char[1] { '|' });
-		return (array.Length <= 2 || !(array[0] == "B")) ? (array[0] + "|" + array[1] + "|") : (array[0] + "|" + array[1] + "|" + array[2] + "|");
+		return (array.Length <= 2 || "BRAN".IndexOf(array[0], StringComparison.Ordinal) < 0) ? (array[0] + "|" + array[1] + "|") : (array[0] + "|" + array[1] + "|" + array[2] + "|");
 	}
 
 	public void Add(string entry)

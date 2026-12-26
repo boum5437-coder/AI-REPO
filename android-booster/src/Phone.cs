@@ -496,6 +496,10 @@ public partial class Phone
 			{
 				flag = UndoBattery(array);
 			}
+			else
+			{
+				flag = UndoSecurity(array);
+			}
 			if (flag)
 			{
 				journal.Remove(entries[num2]);
