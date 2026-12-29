@@ -1,0 +1,6 @@
+LIBRARY w7dns.dll
+EXPORTS
+DnsExtractRecordsFromMessage_W
+DnsFree = DNSAPI.DnsFree
+DnsQueryEx
+DnsWriteQuestionToBuffer_W

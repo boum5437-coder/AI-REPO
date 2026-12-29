@@ -1,0 +1,174 @@
+LIBRARY w7u32.dll
+EXPORTS
+AddClipboardFormatListener = USER32.AddClipboardFormatListener
+AdjustWindowRectEx = USER32.AdjustWindowRectEx
+AdjustWindowRectExForDpi
+AppendMenuW = USER32.AppendMenuW
+AreDpiAwarenessContextsEqual
+AttachThreadInput = USER32.AttachThreadInput
+BeginPaint = USER32.BeginPaint
+BringWindowToTop = USER32.BringWindowToTop
+ChangeClipboardChain = USER32.ChangeClipboardChain
+ChangeWindowMessageFilter = USER32.ChangeWindowMessageFilter
+ChangeWindowMessageFilterEx = USER32.ChangeWindowMessageFilterEx
+CharPrevExA = USER32.CharPrevExA
+ChildWindowFromPointEx = USER32.ChildWindowFromPointEx
+ClientToScreen = USER32.ClientToScreen
+CreateCaret = USER32.CreateCaret
+CreateCursor = USER32.CreateCursor
+CreateIconIndirect = USER32.CreateIconIndirect
+CreateMenu = USER32.CreateMenu
+CreatePopupMenu = USER32.CreatePopupMenu
+CreateWindowExW = USER32.CreateWindowExW
+DefWindowProcW = USER32.DefWindowProcW
+DestroyCaret = USER32.DestroyCaret
+DestroyCursor = USER32.DestroyCursor
+DestroyIcon = USER32.DestroyIcon
+DestroyMenu = USER32.DestroyMenu
+DestroyWindow = USER32.DestroyWindow
+DispatchMessageW = USER32.DispatchMessageW
+DisplayConfigGetDeviceInfo = USER32.DisplayConfigGetDeviceInfo
+DrawIconEx = USER32.DrawIconEx
+DrawMenuBar = USER32.DrawMenuBar
+EnableMenuItem = USER32.EnableMenuItem
+EnableNonClientDpiScaling
+EndPaint = USER32.EndPaint
+EnumDisplayDevicesW = USER32.EnumDisplayDevicesW
+EnumDisplayMonitors = USER32.EnumDisplayMonitors
+EnumWindows = USER32.EnumWindows
+FindWindowA = USER32.FindWindowA
+FlashWindowEx = USER32.FlashWindowEx
+GetAncestor = USER32.GetAncestor
+GetAsyncKeyState = USER32.GetAsyncKeyState
+GetCapture = USER32.GetCapture
+GetCaretBlinkTime = USER32.GetCaretBlinkTime
+GetClassInfoW = USER32.GetClassInfoW
+GetClientRect = USER32.GetClientRect
+GetClipboardFormatNameW = USER32.GetClipboardFormatNameW
+GetCursor = USER32.GetCursor
+GetCursorInfo = USER32.GetCursorInfo
+GetCursorPos = USER32.GetCursorPos
+GetDC = USER32.GetDC
+GetDesktopWindow = USER32.GetDesktopWindow
+GetDisplayConfigBufferSizes = USER32.GetDisplayConfigBufferSizes
+GetDoubleClickTime = USER32.GetDoubleClickTime
+GetDpiForWindow
+GetFocus = USER32.GetFocus
+GetForegroundWindow = USER32.GetForegroundWindow
+GetIconInfo = USER32.GetIconInfo
+GetKeyState = USER32.GetKeyState
+GetKeyboardLayout = USER32.GetKeyboardLayout
+GetKeyboardLayoutList = USER32.GetKeyboardLayoutList
+GetKeyboardState = USER32.GetKeyboardState
+GetMenu = USER32.GetMenu
+GetMenuItemInfoW = USER32.GetMenuItemInfoW
+GetMessageExtraInfo = USER32.GetMessageExtraInfo
+GetMessageTime = USER32.GetMessageTime
+GetMessageW = USER32.GetMessageW
+GetMonitorInfoW = USER32.GetMonitorInfoW
+GetParent = USER32.GetParent
+GetPointerDeviceRects
+GetPointerFrameTouchInfo
+GetPointerFrameTouchInfoHistory
+GetPointerInfo
+GetPointerPenInfo
+GetPointerPenInfoHistory
+GetPointerType
+GetQueueStatus = USER32.GetQueueStatus
+GetSysColor = USER32.GetSysColor
+GetSystemMenu = USER32.GetSystemMenu
+GetSystemMetrics = USER32.GetSystemMetrics
+GetSystemMetricsForDpi
+GetThreadDpiAwarenessContext
+GetUpdateRect = USER32.GetUpdateRect
+GetWindow = USER32.GetWindow
+GetWindowDpiAwarenessContext
+GetWindowLongPtrW = USER32.GetWindowLongPtrW
+GetWindowPlacement = USER32.GetWindowPlacement
+GetWindowRect = USER32.GetWindowRect
+GetWindowThreadProcessId = USER32.GetWindowThreadProcessId
+HiliteMenuItem = USER32.HiliteMenuItem
+InsertMenuW = USER32.InsertMenuW
+InvalidateRect = USER32.InvalidateRect
+IsChild = USER32.IsChild
+IsHungAppWindow = USER32.IsHungAppWindow
+IsIconic = USER32.IsIconic
+IsTouchWindow = USER32.IsTouchWindow
+IsValidDpiAwarenessContext
+IsWindow = USER32.IsWindow
+IsWindowEnabled = USER32.IsWindowEnabled
+IsWindowVisible = USER32.IsWindowVisible
+IsZoomed = USER32.IsZoomed
+KillTimer = USER32.KillTimer
+LoadCursorW = USER32.LoadCursorW
+LoadIconW = USER32.LoadIconW
+LoadImageW = USER32.LoadImageW
+MapVirtualKeyW = USER32.MapVirtualKeyW
+MapWindowPoints = USER32.MapWindowPoints
+MessageBeep = USER32.MessageBeep
+MessageBoxW = USER32.MessageBoxW
+ModifyMenuW = USER32.ModifyMenuW
+MonitorFromPoint = USER32.MonitorFromPoint
+MonitorFromRect = USER32.MonitorFromRect
+MonitorFromWindow = USER32.MonitorFromWindow
+MoveWindow = USER32.MoveWindow
+MsgWaitForMultipleObjectsEx = USER32.MsgWaitForMultipleObjectsEx
+PeekMessageW = USER32.PeekMessageW
+PostMessageW = USER32.PostMessageW
+PostThreadMessageW = USER32.PostThreadMessageW
+QueryDisplayConfig = USER32.QueryDisplayConfig
+RegisterClassExW = USER32.RegisterClassExW
+RegisterClassW = USER32.RegisterClassW
+RegisterClipboardFormatW = USER32.RegisterClipboardFormatW
+RegisterDeviceNotificationW = USER32.RegisterDeviceNotificationW
+RegisterPowerSettingNotification = USER32.RegisterPowerSettingNotification
+RegisterTouchWindow = USER32.RegisterTouchWindow
+RegisterWindowMessageW = USER32.RegisterWindowMessageW
+ReleaseCapture = USER32.ReleaseCapture
+ReleaseDC = USER32.ReleaseDC
+RemoveClipboardFormatListener = USER32.RemoveClipboardFormatListener
+RemoveMenu = USER32.RemoveMenu
+ScreenToClient = USER32.ScreenToClient
+SendInput = USER32.SendInput
+SendMessageTimeoutW = USER32.SendMessageTimeoutW
+SendMessageW = USER32.SendMessageW
+SetActiveWindow = USER32.SetActiveWindow
+SetCapture = USER32.SetCapture
+SetCaretPos = USER32.SetCaretPos
+SetClipboardViewer = USER32.SetClipboardViewer
+SetCoalescableTimer
+SetCursor = USER32.SetCursor
+SetCursorPos = USER32.SetCursorPos
+SetDisplayAutoRotationPreferences
+SetFocus = USER32.SetFocus
+SetForegroundWindow = USER32.SetForegroundWindow
+SetLayeredWindowAttributes = USER32.SetLayeredWindowAttributes
+SetMenu = USER32.SetMenu
+SetMenuDefaultItem = USER32.SetMenuDefaultItem
+SetMenuItemInfoW = USER32.SetMenuItemInfoW
+SetParent = USER32.SetParent
+SetProcessDpiAwarenessContext
+SetTimer = USER32.SetTimer
+SetWindowLongPtrW = USER32.SetWindowLongPtrW
+SetWindowPlacement = USER32.SetWindowPlacement
+SetWindowPos = USER32.SetWindowPos
+SetWindowRgn = USER32.SetWindowRgn
+SetWindowTextW = USER32.SetWindowTextW
+ShowCaret = USER32.ShowCaret
+ShowWindow = USER32.ShowWindow
+SkipPointerFrameMessages
+SystemParametersInfoForDpi
+SystemParametersInfoW = USER32.SystemParametersInfoW
+ToAscii = USER32.ToAscii
+ToUnicode = USER32.ToUnicode
+TrackMouseEvent = USER32.TrackMouseEvent
+TrackPopupMenu = USER32.TrackPopupMenu
+TrackPopupMenuEx = USER32.TrackPopupMenuEx
+TranslateMessage = USER32.TranslateMessage
+UnregisterClassW = USER32.UnregisterClassW
+UnregisterDeviceNotification = USER32.UnregisterDeviceNotification
+UnregisterPowerSettingNotification = USER32.UnregisterPowerSettingNotification
+UnregisterTouchWindow = USER32.UnregisterTouchWindow
+UpdateLayeredWindow = USER32.UpdateLayeredWindow
+UpdateLayeredWindowIndirect = USER32.UpdateLayeredWindowIndirect
+WindowFromPoint = USER32.WindowFromPoint

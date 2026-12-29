@@ -1,0 +1,16 @@
+LIBRARY w7iphl.dll
+EXPORTS
+ConvertInterfaceIndexToLuid = IPHLPAPI.ConvertInterfaceIndexToLuid
+ConvertInterfaceLuidToGuid = IPHLPAPI.ConvertInterfaceLuidToGuid
+ConvertInterfaceLuidToIndex = IPHLPAPI.ConvertInterfaceLuidToIndex
+ConvertInterfaceLuidToNameW = IPHLPAPI.ConvertInterfaceLuidToNameW
+ConvertInterfaceNameToLuidW = IPHLPAPI.ConvertInterfaceNameToLuidW
+ConvertLengthToIpv4Mask = IPHLPAPI.ConvertLengthToIpv4Mask
+FreeMibTable
+GetAdaptersAddresses = IPHLPAPI.GetAdaptersAddresses
+GetIfEntry2
+GetIfTable = IPHLPAPI.GetIfTable
+GetIfTable2Ex
+GetNetworkParams = IPHLPAPI.GetNetworkParams
+if_indextoname
+if_nametoindex

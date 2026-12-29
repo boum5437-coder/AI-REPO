@@ -1,0 +1,3 @@
+LIBRARY w7gi.dll
+EXPORTS
+CreateDXGIFactory2 = my_CreateDXGIFactory2

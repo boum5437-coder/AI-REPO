@@ -1,0 +1,7 @@
+LIBRARY api-ms-win-core-winrt-string-l1-1-0.dll
+EXPORTS
+WindowsCreateStringReference = my_WindowsCreateStringReference
+WindowsDeleteString = my_WindowsDeleteString
+WindowsGetStringLen = my_WindowsGetStringLen
+WindowsGetStringRawBuffer = my_WindowsGetStringRawBuffer
+WindowsCreateString = my_WindowsCreateString

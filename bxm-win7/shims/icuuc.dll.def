@@ -1,0 +1,22 @@
+LIBRARY icuuc.dll
+EXPORTS
+UCNV_FROM_U_CALLBACK_SUBSTITUTE
+UCNV_TO_U_CALLBACK_SUBSTITUTE
+ucnv_cbFromUWriteUChars
+ucnv_cbToUWriteUChars
+ucnv_close
+ucnv_countAvailable
+ucnv_fromUCountPending
+ucnv_fromUnicode
+ucnv_getAvailableName
+ucnv_getFromUCallBack
+ucnv_getMaxCharSize
+ucnv_getName
+ucnv_getStandardName
+ucnv_getToUCallBack
+ucnv_open
+ucnv_reset
+ucnv_setFromUCallBack
+ucnv_setToUCallBack
+ucnv_toUCountPending
+ucnv_toUnicode

@@ -1,0 +1,8 @@
+LIBRARY w7uia.dll
+EXPORTS
+UiaClientsAreListening = UIAUTOMATIONCORE.UiaClientsAreListening
+UiaHostProviderFromHwnd = UIAUTOMATIONCORE.UiaHostProviderFromHwnd
+UiaRaiseAutomationEvent = UIAUTOMATIONCORE.UiaRaiseAutomationEvent
+UiaRaiseAutomationPropertyChangedEvent = UIAUTOMATIONCORE.UiaRaiseAutomationPropertyChangedEvent
+UiaRaiseNotificationEvent
+UiaReturnRawElementProvider = UIAUTOMATIONCORE.UiaReturnRawElementProvider
